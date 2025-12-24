@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { transform } from "motion/react";
 import { device, icon } from "./settings";
 
@@ -20,9 +20,8 @@ export function useIconTransform({
   const xScale = useRef(1);
   const yScale = useRef(1);
 
-  // We can useMemo as it'll work before any visual changes. With the underlying
-  // production-ready code this will make the icon transformation work even in SSR
-  useMemo(() => {
+  // We use useEffect for subscriptions to MotionValues.
+  useEffect(() => {
     // Transform x and scale based on planeX
     const transform = (v) => {
       // Calculate the offset of the icon relative to its position on the screen
@@ -39,10 +38,10 @@ export function useIconTransform({
       x.set(mapScreenToXOffset(screenOffset));
     };
 
-    return planeX.onRenderRequest(transform);
+    return planeX.on("change", transform);
   }, [planeX, scale, x, xOffset]);
 
-  useMemo(() => {
+  useEffect(() => {
     // Transform y and scale based on planeY
     const transform = (v) => {
       const screenOffset = v + yOffset + 20;
@@ -52,7 +51,7 @@ export function useIconTransform({
       y.set(mapScreenToYOffset(screenOffset));
     };
 
-    return planeY.onRenderRequest(transform);
+    return planeY.on("change", transform);
   }, [planeY, scale, y, yOffset]);
 }
 
